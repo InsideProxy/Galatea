@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Galatea — Arquitectura del Sistema</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0d0d1a;
+    color: #d0d0f0;
+    font-family: 'Segoe UI', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+  #header {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(10,10,30,0.92);
+    border-bottom: 1px solid #3a3a6a;
+    padding: 10px 20px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  #header h1 { font-size: 16px; color: #a0b0ff; letter-spacing: 2px; }
+  #header span { font-size: 12px; color: #606080; }
+  #hint { font-size: 11px; color: #505070; margin-left: auto; }
+  #viewport {
+    position: fixed; top: 44px; left: 0; right: 0; bottom: 0;
+    overflow: hidden; cursor: grab;
+  }
+  #viewport.dragging { cursor: grabbing; }
+  #canvas {
+    position: absolute;
+    width: 3898px;
+    height: 4525px;
+    transform-origin: 0 0;
+  }
+  svg#edges {
+    position: absolute; top: 0; left: 0;
+    width: 3898px; height: 4525px;
+    pointer-events: none;
+  }
+  .node {
+    position: absolute;
+    border: 1.5px solid;
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .node-bar {
+    height: 4px;
+    width: 100%;
+  }
+  .node-body {
+    padding: 12px 14px;
+    color: #d8d8f0;
+  }
+  .node-body strong { color: #ffffff; }
+  .node-body code {
+    background: rgba(0,0,0,0.4);
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-family: 'Consolas', monospace;
+    font-size: 11px;
+    color: #a0f0a0;
+  }
+  .node-body pre {
+    background: rgba(0,0,0,0.5);
+    padding: 8px;
+    border-radius: 4px;
+    margin: 6px 0;
+    overflow-x: auto;
+  }
+  .node-body pre code {
+    background: none;
+    padding: 0;
+    font-size: 11px;
+    color: #b0f0b0;
+  }
+  .node-body ul {
+    padding-left: 18px;
+    margin: 4px 0;
+  }
+  .node-body li { margin: 2px 0; }
+  #zoom-controls {
+    position: fixed; bottom: 20px; right: 20px;
+    z-index: 100;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .zoom-btn {
+    width: 36px; height: 36px;
+    background: rgba(20,20,50,0.9);
+    border: 1px solid #4a4a7a;
+    border-radius: 6px;
+    color: #a0b0ff;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .zoom-btn:hover { background: rgba(40,40,80,0.95); }
+</style>
+</head>
+<body>
+<div id="header">
+  <h1>GALATEA</h1>
+  <span>Arquitectura del Sistema Cognitivo</span>
+  <span id="hint">Arrastrar para navegar · Rueda para zoom · Botones ±</span>
+</div>
+
+<div id="viewport">
+  <div id="canvas">
+    <svg id="edges" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="8"
+                refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#6a6aaa" opacity="0.8"/>
+        </marker>
+      </defs>
+      <path d="M1695.5,2030 C1812.75,2030 1812.75,2280.0 1930,2280.0" stroke="#1971c2" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1515,2540.0 C1722.5,2540.0 1722.5,2280.0 1930,2280.0" stroke="#7048e8" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1696,2280.0 C1813.0,2280.0 1813.0,2280.0 1930,2280.0" stroke="#0c8599" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M2482.5,2030 C2803.75,2030 1518.75,2000.0 1840,2000.0" stroke="#e03131" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1551,2000.0 C1713.5,2000.0 1063.5,2540.0 1226,2540.0" stroke="#1971c2" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1551,2000.0 C1623.0,2000.0 1335.0,2280.0 1407,2280.0" stroke="#1971c2" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M2338,2280.0 C2397.5,2280.0 2159.5,2280.0 2219,2280.0" stroke="#e64980" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1930,2510.0 C2137.5,2510.0 1307.5,2540.0 1515,2540.0" stroke="#2f9e44" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1930,2510.0 C2119.25,2510.0 1362.25,2310 1551.5,2310" stroke="#2f9e44" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M2074.5,2480 C2074.5,2480 2074.5,2310 2074.5,2310" stroke="#2f9e44" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M2219,2280.0 C2219.0,2280.0 2219.0,2510.0 2219,2510.0" stroke="#bb00ff" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M2074.5,2250 C2206.25,2250 2206.25,2060.0 2338,2060.0" stroke="#bb00ff" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1370.5,2615 C1406.25,2615 1406.25,3010.0 1442,3010.0" stroke="#7048e8" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1370.5,2615 C1406.25,2615 1406.25,2765.0 1442,2765.0" stroke="#7048e8" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1370.5,2615 C1406.25,2615 1406.25,2825.0 1442,2825.0" stroke="#7048e8" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1370.5,2615 C1406.25,2615 1406.25,3100.0 1442,3100.0" stroke="#7048e8" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1370.5,2615 C1406.25,2615 1406.25,3195.0 1442,3195.0" stroke="#7048e8" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1370.5,2615 C1406.25,2615 1406.25,2945.0 1442,2945.0" stroke="#7048e8" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1370.5,2615 C1405.25,2615 1405.25,3255.0 1440,3255.0" stroke="#7048e8" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1515,2540.0 C1722.5,2540.0 1722.5,2735.0 1930,2735.0" stroke="#7048e8" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1587,3010.0 C1686.0,3010.0 1686.0,2900.0 1785,2900.0" stroke="#4a4a7a" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1587,2765.0 C1686.0,2765.0 1686.0,2900.0 1785,2900.0" stroke="#4a4a7a" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1587,2825.0 C1686.0,2825.0 1686.0,2900.0 1785,2900.0" stroke="#4a4a7a" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1587,3195.0 C1686.0,3195.0 1686.0,3100.0 1785,3100.0" stroke="#4a4a7a" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1585,3255.0 C1685.0,3255.0 1685.0,3100.0 1785,3100.0" stroke="#4a4a7a" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1587,3100.0 C1686.0,3100.0 1686.0,2900.0 1785,2900.0" stroke="#4a4a7a" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1587,3100.0 C1686.0,3100.0 1686.0,3100.0 1785,3100.0" stroke="#4a4a7a" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1587,2945.0 C1686.0,2945.0 1686.0,2900.0 1785,2900.0" stroke="#4a4a7a" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1930,2900.0 C2002.25,2900.0 2002.25,2765 2074.5,2765" stroke="#4a4a7a" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M1930,3100.0 C2002.25,3100.0 2002.25,2765 2074.5,2765" stroke="#4a4a7a" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M2219,2735.0 C2350.75,2735.0 2350.75,2310 2482.5,2310" stroke="#4a4a7a" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M2482.5,2090 C2482.5,2090 2482.5,2250 2482.5,2250" stroke="#e03131" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M2627,2280.0 C2627.0,2280.0 2627.0,2060.0 2627,2060.0" stroke="#e64980" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M2074.5,2540 C2074.5,2540 2074.5,2705 2074.5,2705" stroke="#2f9e44" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+<path d="M2219,2735.0 C2219.0,2735.0 2219.0,2510.0 2219,2510.0" stroke="#4a4a7a" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.7"/>
+    </svg>
+    
+  <div class="node" style="
+    left:2516px; top:1080px; width:882px; min-height:800px;
+    background:#3a1a1a;
+    border-color:#e03131;
+  ">
+    <div class="node-bar" style="background:#e03131;"></div>
+    <div class="node-body"> Nodo de Síntesis (S(t)):<br><br>Función: Representa el estado global del sistema de forma resumida, codificando los aspectos más energéticos o importantes de la red.<br>Entrada: El estado de todos los nodos en la red.<br>Salida: Un vector de 12 bits que representa los aspectos más importantes del sistema.<br>Pseudocódigo:<br>def Nodo_Sintesis(estado_nodos):<br>  # Calcular el consumo de energía de cada nodo.<br>  consumo_energia = calcular_consumo_energia(estado_nodos)<br>  # Identificar los nodos con mayor consumo de energía y valores más altos.<br>  nodos_importantes = identificar_nodos_importantes(consumo_energia, estado_nodos)<br>  # Codificar los aspectos más importantes en un vector de 12 bits.<br>  vector_sintesis = codificar_aspectos_importantes(nodos_importantes)<br>  # Devolver el vector de síntesis.<br>  return vector_sintesis</div>
+  </div>
+
+  <div class="node" style="
+    left:1551px; top:1280px; width:786px; min-height:600px;
+    background:#2a0a38;
+    border-color:#e100ff;
+  ">
+    <div class="node-bar" style="background:#e100ff;"></div>
+    <div class="node-body">Nodo Representacional (R(t)):<br><br>Función: Integra las representaciones del Nodo Imaginario, Nodo Afectivo y Nodo Procedimental en una matriz de matrices.<br>Entrada: Salida del Nodo Imaginario, Nodo Afectivo y Nodo Procedimental.<br>Salida: Una matriz de matrices que representa la información integrada de los tres nodos.<br>Pseudocódigo:<br>def Nodo_Representacional(imaginario, afectivo, procedimental):<br>  # Combinar las representaciones del Nodo Imaginario, Nodo Afectivo y Nodo Procedimental.<br>  representacion_integrada = integrar_representaciones(imaginario, afectivo, procedimental)<br>  # Devolver la representación integrada.<br>  return representacion_integrada<br>λ </div>
+  </div>
+
+  <div class="node" style="
+    left:1551px; top:280px; width:841px; min-height:920px;
+    background:#1a1a2e;
+    border-color:#4a4a7a;
+  ">
+    <div class="node-bar" style="background:#6a6a9a;"></div>
+    <div class="node-body">Sistema Galatei: Un Modelo de Red Neuronal para la Cognición <br>Este documento describe el sistema Galatei, un modelo de red neuronal que se está desarrollando para simular la cognición humana. El sistema se basa en un grafo de nodos interconectados que representan diferentes funciones cognitivas.<br><br>El sistema Galatei se puede representar como un grafo dirigido ponderado, donde cada nodo es un subgrafo con su propia matriz interna.<br><br><ul><br><li><strong>N(t):</strong> La matriz que representa el estado completo del sistema en el instante t.</li><br><li><strong>n_i ∈ N(t):</strong> Cada nodo n_i es una clase, y se define como: n_i = G_i(t), donde G_i(t) es un subgrafo con su propia matriz interna.</li><br><li><strong>N(t)_ij:</strong> La probabilidad de que un nodo n_i active otro nodo n_j.</li><br><li><strong>E(t):</strong> La energía total del sistema en el instante t.</li><br><li><strong>e_i(t):</strong> La energía asociada al nodo n_i en el instante t.</li><br><li><strong>E_max:</strong> La energía máxima del sistema.</li><br></ul><br><br><strong>Restricciones:</strong><br><br><ul><br><li><strong>Conservación de Energía:</strong> E(t) ≤ E_max.</li><br><li><strong>Ponderación Probabilística:</strong> ∑_i P(n_i) ≤ 1.</li><br></ul><br><br><strong>Dinámica:</strong><br><br><ul><br><li><strong>Actualización del Nodo Imaginario:</strong> I(t+1) = f_i(datos_sensoriales).</li><br><li><strong>Actualización del Nodo Afectivo:</strong> A(t+1) = f_a(R(t+1), S(t+1), R(t+1)).</li><br><li><strong>Actualización del Nodo Representacional:</strong> R(t+1) = f_r(I(t+1), A(t+1), P(t+1)).</li><br><li><strong>Actualización del Nodo de Síntesis:</strong> S(t+1) = f_s(N(t+1), E(t+1), Na(t+1)).</li><br><li><strong>Actualización del Nodo R:</strong> R(t+1) = f_r(S(t+1)).</li><br><li><strong>Aplicación de la Inhibición:</strong> El Nodo R envía señales inhibitorias a los nodos que están consumiendo demasiada energía.</li><br></ul></div>
+  </div>
+
+  <div class="node" style="
+    left:1551px; top:1970px; width:289px; min-height:60px;
+    background:#0a1a30;
+    border-color:#1971c2;
+  ">
+    <div class="node-bar" style="background:#1971c2;"></div>
+    <div class="node-body">PROCEDIMENTAL</div>
+  </div>
+
+  <div class="node" style="
+    left:2760px; top:2030px; width:1018px; min-height:480px;
+    background:#3a0a22;
+    border-color:#e64980;
+  ">
+    <div class="node-bar" style="background:#e64980;"></div>
+    <div class="node-body">Nodo R (R(t)):<br><br>Función: Aplica una función inhibitoria a los nodos que están consumiendo demasiada energía, basándose en el estado del Nodo de Síntesis.<br>Entrada: El estado del Nodo de Síntesis.<br>Salida: Un vector de 12 bits que representa la función inhibitoria para cada bit del Nodo de Síntesis.<br>Pseudocódigo:<br>def Nodo_R(estado_sintesis):<br>  # Calcular la función inhibitoria para cada bit del Nodo de Síntesis.<br>  funcion_inhibitoria = calcular_funcion_inhibitoria(estado_sintesis)<br>  # Devolver el vector de inhibición.<br>  return funcion_inhibitoria</div>
+  </div>
+
+  <div class="node" style="
+    left:208px; top:1810px; width:841px; min-height:670px;
+    background:#0a2030;
+    border-color:#0c8599;
+  ">
+    <div class="node-bar" style="background:#0c8599;"></div>
+    <div class="node-body"> Nodo Imaginario (I(t)):<br><br>Función: Codifica la posición tridimensional (x, y, z) y la luz del entorno en cada instante.<br>Entrada: Datos sensoriales externos (visión, tacto, etc.).<br>Salida: Representación espacial activa del entorno, sin almacenamiento de información.<br>Pseudocódigo:<br>def Nodo_Imaginario(datos_sensoriales):<br>  # Procesar datos sensoriales para obtener posición (x, y, z) y luz.<br>  posicion = obtener_posicion(datos_sensoriales)<br>  luz = obtener_luz(datos_sensoriales)<br>  # Codificar posición y luz en una representación interna.<br>  representacion_interna = codificar_posicion_luz(posicion, luz)<br>  # Devolver la representación interna.<br>  return representacion_interna</div>
+  </div>
+
+  <div class="node" style="
+    left:1785px; top:3055px; width:145px; min-height:90px;
+    background:#1a1a2e;
+    border-color:#4a4a7a;
+  ">
+    <div class="node-bar" style="background:#6a6a9a;"></div>
+    <div class="node-body">Stress</div>
+  </div>
+
+  <div class="node" style="
+    left:1785px; top:2855px; width:145px; min-height:90px;
+    background:#1a1a2e;
+    border-color:#4a4a7a;
+  ">
+    <div class="node-bar" style="background:#6a6a9a;"></div>
+    <div class="node-body">Anxiety</div>
+  </div>
+
+  <div class="node" style="
+    left:1442px; top:2915px; width:145px; min-height:60px;
+    background:#1a1a2e;
+    border-color:#4a4a7a;
+  ">
+    <div class="node-bar" style="background:#6a6a9a;"></div>
+    <div class="node-body">Panic</div>
+  </div>
+
+  <div class="node" style="
+    left:2338px; top:2030px; width:289px; min-height:60px;
+    background:#3a1a1a;
+    border-color:#e03131;
+  ">
+    <div class="node-bar" style="background:#e03131;"></div>
+    <div class="node-body">SÍNTESIS</div>
+  </div>
+
+  <div class="node" style="
+    left:208px; top:120px; width:1156px; min-height:1580px;
+    background:#0a1a30;
+    border-color:#1971c2;
+  ">
+    <div class="node-bar" style="background:#1971c2;"></div>
+    <div class="node-body">Descripción del Nodo Gramatical/Procedimental:<br><br>Este nodo, subcomponente del nodo representacional, actúa como un sistema de procesamiento del lenguaje en desarrollo. No se trata de un generador de lenguaje completamente formado, sino de un sistema que construye las bases para ello. Funciona como una subrutina del modo de síntesis, recibiendo información del nodo afectivo y el nodo imaginario para generar estructuras gramaticales abstractas. Estas estructuras se basan en clases abstractas que representan conceptos fundamentales como:<br><br>Relaciones sujeto-objeto: Define la relación entre un agente y un objeto de acción.<br>Yo-Otro: Distingue entre el sujeto (yo) y los demás (otro).<br>Interior-Exterior: Diferencia entre lo interno y lo externo a la experiencia.<br>Singular-Plural: Maneja la cantidad (uno o muchos).<br>Numérico: Representa cantidades numéricas.<br>El nodo gramatical funciona como un algoritmo de compresión, tomando la información rica y compleja del nodo imaginario y afectivo y la transforma en estructuras gramaticales más compactas y manejables. A medida que el sistema aprende y se desarrolla, se irán añadiendo nuevas clases abstractas y refinando las existentes.<br><br>Pseudocódigo:<br><br>Nodo Gramatical {<br><br>  // Clases abstractas (iniciales)<br>  ClaseAbstracta RelacionSujetoObjeto;<br>  ClaseAbstracta RelacionYoOtro;<br>  ClaseAbstracta RelacionInteriorExterior;<br>  ClaseAbstracta SingularPlural;<br>  ClaseAbstracta Numerico;<br><br>  // Método para procesar información del nodo afectivo e imaginario<br>  funcion procesarInformacion(datosAfectivos, datosImaginarios) {<br>    // Análisis de datos afectivos e imaginarios (ej: intensidad emocional, imágenes, etc.)<br>    // ... (Algoritmo de análisis complejo, aún no definido) ...<br><br>    // Generación de estructuras gramaticales abstractas<br>    estructuraGramatical = generarEstructura(datosAfectivos, datosImaginarios);<br><br>    // Retorno de la estructura gramatical<br>    retornar estructuraGramatical;<br>  }<br><br>  // Método para generar estructuras gramaticales<br>  funcion generarEstructura(datosAfectivos, datosImaginarios) {<br>    // Aplicación de las clases abstractas para generar la estructura<br>    // ... (Algoritmo de generación de estructuras, aún no definido) ...<br><br>    // Ejemplo de generación de una estructura simple:<br>    // Si la intensidad emocional es alta y la imagen es de un objeto, se genera una estructura sujeto-objeto con alta intensidad emocional.<br>    // ...<br><br>    // Retorno de la estructura gramatical generada<br>    retornar estructura;<br>  }<br><br>  // Método para añadir nuevas clases abstractas (a medida que el sistema aprende)<br>  funcion añadirClaseAbstracta(nuevaClase) {<br>    // ... (implementación para añadir nuevas clases) ...<br>  }<br><br>  // Método para refinar clases abstractas existentes<br>  funcion refinarClaseAbstracta(clase, refinamiento) {<br>    // ... (implementación para refinar clases existentes) ...<br>  }<br>}</div>
+  </div>
+
+  <div class="node" style="
+    left:1442px; top:2735px; width:145px; min-height:60px;
+    background:#1a1a2e;
+    border-color:#4a4a7a;
+  ">
+    <div class="node-bar" style="background:#6a6a9a;"></div>
+    <div class="node-body">Lust</div>
+  </div>
+
+  <div class="node" style="
+    left:1442px; top:2795px; width:145px; min-height:60px;
+    background:#1a1a2e;
+    border-color:#4a4a7a;
+  ">
+    <div class="node-bar" style="background:#6a6a9a;"></div>
+    <div class="node-body">Care</div>
+  </div>
+
+  <div class="node" style="
+    left:1442px; top:2980px; width:145px; min-height:60px;
+    background:#1a1a2e;
+    border-color:#4a4a7a;
+  ">
+    <div class="node-bar" style="background:#6a6a9a;"></div>
+    <div class="node-body">Play</div>
+  </div>
+
+  <div class="node" style="
+    left:1442px; top:3070px; width:145px; min-height:60px;
+    background:#1a1a2e;
+    border-color:#4a4a7a;
+  ">
+    <div class="node-bar" style="background:#6a6a9a;"></div>
+    <div class="node-body">Seek</div>
+  </div>
+
+  <div class="node" style="
+    left:1442px; top:3165px; width:145px; min-height:60px;
+    background:#1a1a2e;
+    border-color:#4a4a7a;
+  ">
+    <div class="node-bar" style="background:#6a6a9a;"></div>
+    <div class="node-body">Terror</div>
+  </div>
+
+  <div class="node" style="
+    left:1440px; top:3225px; width:145px; min-height:60px;
+    background:#1a1a2e;
+    border-color:#4a4a7a;
+  ">
+    <div class="node-bar" style="background:#6a6a9a;"></div>
+    <div class="node-body">Rage</div>
+  </div>
+
+  <div class="node" style="
+    left:706px; top:3285px; width:564px; min-height:1120px;
+    background:#1a1a2e;
+    border-color:#4a4a7a;
+  ">
+    <div class="node-bar" style="background:#6a6a9a;"></div>
+    <div class="node-body">1. <strong>A-Seek (Buscar-Moverse-Esperar):</strong><br>    <br><ul><br><li><strong>Subnodo 1: Exploración:</strong> Impulsa la búsqueda de información y experiencias nuevas.</li><br><li><strong>Subnodo 2: Locomoción:</strong> Coordina el movimiento del organismo en el espacio.</li><br><li><strong>Subnodo 3: Expectativa:</strong> Regula la anticipación y la espera de resultados.</li><br></ul><br>2. <strong>A-Terror (Huir, Paralizarse, Defenderse):</strong><br>    <br><ul><br><li><strong>Subnodo 1: Evitación:</strong> Provoca la huida de situaciones percibidas como peligrosas.</li><br><li><strong>Subnodo 2: Inmovilización:</strong> Induce la paralización en situaciones de amenaza extrema.</li><br><li><strong>Subnodo 3: Defensa:</strong> Activa mecanismos de defensa ante la amenaza.</li><br></ul><br>3. <strong>A-Panic (Buscar Compañía, Seguridad):</strong><br>    <br><ul><br><li><strong>Subnodo 1: Afiliación:</strong> Promueve la búsqueda de contacto y apoyo social.</li><br><li><strong>Subnodo 2: Seguridad:</strong> Regula la percepción de seguridad y la búsqueda de entornos protectores.</li><br></ul><br>4. <strong>A-Lust (Buscar Pareja, Combinarse):</strong><br>    <br><ul><br><li><strong>Subnodo 1: Atracción:</strong> Induce la atracción hacia individuos potencialmente compatibles.</li><br><li><strong>Subnodo 2: Acoplamiento:</strong> Coordina las interacciones para la reproducción y la formación de vínculos.</li><br></ul><br>5. <strong>A-Play (Aprender, Interacción, Dimensiones):</strong><br>    <br><ul><br><li><strong>Subnodo 1: Aprendizaje:</strong> Facilita la adquisición de nuevas habilidades y conocimientos.</li><br><li><strong>Subnodo 2: Interacción Social:</strong> Regula las interacciones con otros individuos.</li><br><li><strong>Subnodo 3: Percepción Corporal:</strong> Procesa información sobre las dimensiones del propio cuerpo y el de los demás.</li><br></ul><br>6. <strong>A-Care (Lazos Familiares):</strong><br>    <br><ul><br><li><strong>Subnodo 1: Vinculación Familiar:</strong> Fortalece los lazos afectivos con los miembros de la familia.</li><br><li><strong>Subnodo 2: Protección Familiar:</strong> Motiva la protección y el cuidado de la familia.</li><br></ul><br>    <br><ul><br><li>7.  <strong>A-Ira (Destruir Amenazas, Agresividad):</strong></li><br></ul><br>    <br><ul><br><li><strong>Subnodo 1: Agresión:</strong> Activa comportamientos agresivos para eliminar amenazas percibidas.</li><br><li><strong>Subnodo 2: Destrucción:</strong> Impulsa la destrucción de objetos o situaciones percibidas como amenazas.</li><br></ul></div>
+  </div>
+
+  <div class="node" style="
+    left:2338px; top:2250px; width:289px; min-height:60px;
+    background:#3a0a22;
+    border-color:#e64980;
+  ">
+    <div class="node-bar" style="background:#e64980;"></div>
+    <div class="node-body">INHIBICIÓN MODULACIÓN</div>
+  </div>
+
+  <div class="node" style="
+    left:1930px; top:2250px; width:289px; min-height:60px;
+    background:#220a30;
+    border-color:#bb00ff;
+  ">
+    <div class="node-bar" style="background:#bb00ff;"></div>
+    <div class="node-body">REPRESENTACIONAL</div>
+  </div>
+
+  <div class="node" style="
+    left:1407px; top:2250px; width:289px; min-height:60px;
+    background:#0a2030;
+    border-color:#0c8599;
+  ">
+    <div class="node-bar" style="background:#0c8599;"></div>
+    <div class="node-body">IMAGINARIO</div>
+  </div>
+
+  <div class="node" style="
+    left:1930px; top:2705px; width:289px; min-height:60px;
+    background:#1a1a2e;
+    border-color:#4a4a7a;
+  ">
+    <div class="node-bar" style="background:#6a6a9a;"></div>
+    <div class="node-body">Modulador de energía</div>
+  </div>
+
+  <div class="node" style="
+    left:1445px; top:2115px; width:213px; min-height:60px;
+    background:#1a1a2e;
+    border-color:#4a4a7a;
+  ">
+    <div class="node-bar" style="background:#6a6a9a;"></div>
+    <div class="node-body">Somático lumínico</div>
+  </div>
+
+  <div class="node" style="
+    left:1824px; top:2090px; width:213px; min-height:60px;
+    background:#1a1a2e;
+    border-color:#4a4a7a;
+  ">
+    <div class="node-bar" style="background:#6a6a9a;"></div>
+    <div class="node-body">Somático corporal</div>
+  </div>
+
+  <div class="node" style="
+    left:1824px; top:2360px; width:213px; min-height:60px;
+    background:#1a1a2e;
+    border-color:#4a4a7a;
+  ">
+    <div class="node-bar" style="background:#6a6a9a;"></div>
+    <div class="node-body">Somático químico</div>
+  </div>
+
+  <div class="node" style="
+    left:1930px; top:2480px; width:289px; min-height:60px;
+    background:#1a2e1a;
+    border-color:#2f9e44;
+  ">
+    <div class="node-bar" style="background:#2f9e44;"></div>
+    <div class="node-body">MEMORIA</div>
+  </div>
+
+  <div class="node" style="
+    left:1226px; top:2465px; width:289px; min-height:150px;
+    background:#22123a;
+    border-color:#7048e8;
+  ">
+    <div class="node-bar" style="background:#7048e8;"></div>
+    <div class="node-body">AFECTIVO</div>
+  </div>
+
+  <div class="node" style="
+    left:120px; top:2680px; width:1018px; min-height:510px;
+    background:#22123a;
+    border-color:#7048e8;
+  ">
+    <div class="node-bar" style="background:#7048e8;"></div>
+    <div class="node-body">Nodo Afectivo (A(t)):<br><br>Función: Representa el estado emocional del sistema, codificando las siete valencias emocionales: Seek, play, Lust. care, terror, panic,<br>Entrada: Información del Nodo Representacional, Nodo de Síntesis y Nodo R.<br>Salida: Un vector de siete valores que representan la intensidad de cada valencia emocional.<br>Pseudocódigo:<br>def Nodo_Afectivo(representacion, sintesis, inhibicion):<br>  # Procesar la información del Nodo Representacional, Nodo de Síntesis y Nodo R.<br>  emociones = evaluar_emociones(representacion, sintesis, inhibicion)<br>  # Devolver el vector de emociones.<br>  return emociones</div>
+  </div>
+
+  <div class="node" style="
+    left:2516px; top:2645px; width:1255px; min-height:1200px;
+    background:#1a2e1a;
+    border-color:#2f9e44;
+  ">
+    <div class="node-bar" style="background:#2f9e44;"></div>
+    <div class="node-body">Nodo Memoria (M(t))<br><br>Función: El Nodo Memoria conserva patrones que han sido optimizaciones de energía eficientes. Estos patrones pueden ser combinaciones de estados de otros nodos que han resultado en un bajo consumo de energía en el pasado.<br><br>Entrada:<br><br>Estado actual del sistema: N(t), E(t) (la matriz de estados y la energía total).<br>Patrones de optimización de energía: Un conjunto de patrones de estados de nodos que han sido identificados como eficientes en el pasado.<br>Salida:<br><br>Patrones de optimización actualizados: El conjunto de patrones de optimización de energía se actualiza con nuevos patrones o se ajusta con base en la experiencia actual.<br>Pseudocódigo:<br><br>def Nodo_Memoria(estado_sistema, patrones_optimizacion):<br>  # 1. Evaluar la eficiencia energética del estado actual.<br>  eficiencia_actual = evaluar_eficiencia_energetica(estado_sistema)<br><br>  # 2. Comparar el estado actual con los patrones de optimización.<br>  coincidencias = encontrar_coincidencias(estado_sistema, patrones_optimizacion)<br><br>  # 3. Si se encuentran coincidencias:<br>  if coincidencias:<br>    # 3.1. Ajustar los patrones de optimización con base en la experiencia actual.<br>    patrones_optimizacion = ajustar_patrones(patrones_optimizacion, estado_sistema, eficiencia_actual)<br><br>  # 4. Si no se encuentran coincidencias:<br>  else:<br>    # 4.1. Evaluar si el estado actual es una nueva optimización de energía.<br>    es_optimizacion = evaluar_optimizacion(estado_sistema, eficiencia_actual)<br><br>    # 4.2. Si el estado actual es una nueva optimización:<br>    if es_optimizacion:<br>      # 4.2.1. Agregar el estado actual como un nuevo patrón de optimización.<br>      patrones_optimizacion.append(estado_sistema)<br><br>  # 5. Devolver los patrones de optimización actualizados.<br>  return patrones_optimizacion</div>
+  </div>
+  </div>
+</div>
+
+<div id="zoom-controls">
+  <button class="zoom-btn" onclick="zoom(1.2)">+</button>
+  <button class="zoom-btn" onclick="zoom(1/1.2)">−</button>
+  <button class="zoom-btn" onclick="resetView()" title="Reset">⌂</button>
+</div>
+
+<script>
+  const viewport = document.getElementById('viewport');
+  const canvas   = document.getElementById('canvas');
+  let scale = 0.35, tx = 0, ty = 0;
+  let dragging = false, startX, startY, startTx, startTy;
+
+  function applyTransform() {
+    canvas.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`;
+  }
+
+  function zoom(factor) {
+    const cx = viewport.clientWidth  / 2;
+    const cy = viewport.clientHeight / 2;
+    tx = cx - (cx - tx) * factor;
+    ty = cy - (cy - ty) * factor;
+    scale *= factor;
+    scale = Math.max(0.1, Math.min(3, scale));
+    applyTransform();
+  }
+
+  function resetView() {
+    scale = 0.35; tx = 40; ty = 20;
+    applyTransform();
+  }
+
+  viewport.addEventListener('wheel', e => {
+    e.preventDefault();
+    zoom(e.deltaY < 0 ? 1.1 : 0.9);
+  }, { passive: false });
+
+  viewport.addEventListener('mousedown', e => {
+    dragging = true;
+    startX = e.clientX; startY = e.clientY;
+    startTx = tx; startTy = ty;
+    viewport.classList.add('dragging');
+  });
+  document.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    tx = startTx + (e.clientX - startX);
+    ty = startTy + (e.clientY - startY);
+    applyTransform();
+  });
+  document.addEventListener('mouseup', () => {
+    dragging = false;
+    viewport.classList.remove('dragging');
+  });
+
+  resetView();
+</script>
+</body>
+</html>

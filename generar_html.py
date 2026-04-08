@@ -7,8 +7,8 @@ import json
 import re
 import os
 
-CANVAS_PATH = r"C:\Users\Juan\Documents\Obsidian Vault\GALATEA\Galatea 0.2.canvas"
-OUTPUT_PATH = r"E:\Ariadna\GALATEA\arquitectura.html"
+CANVAS_PATH = r"C:\Users\Juan\Documents\Obsidian Vault\GALATEA\Galatea v.0.1.canvas"
+OUTPUT_PATH = r"E:\Ariadna\GALATEA\arquitectura_v01.html"
 
 PADDING = 120
 
