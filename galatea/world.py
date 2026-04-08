@@ -86,11 +86,11 @@ class World:
 
     def move(self, motor_signal: float, stimuli: dict[str, float]):
         """Actualiza la posición de Galatea según señal motora y estímulos."""
-        if motor_signal < 0.02:
-            return
-
-        fx, fy = 0.0, 0.0
         x, y = self.pos
+
+        # Movimiento browniano base: siempre activo, independiente de la energía
+        fx = random.gauss(0, 0.8)
+        fy = random.gauss(0, 0.8)
 
         if 'luz' in stimuli:
             dx = self.luz_pos[0] - x
@@ -126,7 +126,7 @@ class World:
         fy += random.gauss(0, motor_signal * 0.8)
 
         # Actualizar velocidad (amortiguada)
-        speed = motor_signal * 2.8
+        speed = 1.5 + motor_signal * 3.0
         self.vel[0] = self.vel[0] * 0.72 + fx * speed * 0.28
         self.vel[1] = self.vel[1] * 0.72 + fy * speed * 0.28
 

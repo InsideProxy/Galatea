@@ -13,7 +13,7 @@ class Neuron:
     def __init__(self, nid: int, is_receptor: bool = False,
                  receptor_type: str | None = None):
         self.id = nid
-        self.energy: float = random.uniform(0.05, 0.2)
+        self.energy: float = random.uniform(0.15, 0.4)
         self.is_receptor = is_receptor
         self.receptor_type = receptor_type
         self.pos: tuple[int, int] = (0, 0)          # posición en el panel neural
