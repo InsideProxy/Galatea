@@ -1,0 +1,14 @@
+{
+	"nodes":[
+		{"id":"0d36b0e158869cf3","x":-460,"y":-240,"width":250,"height":60,"type":"text","text":"Procedimental"},
+		{"id":"c5624db2a2cd0c99","x":-55,"y":-240,"width":250,"height":60,"type":"text","text":"Imaginario"},
+		{"id":"3e7fe852118a979f","x":-460,"y":-100,"width":250,"height":60,"type":"text","text":"episódico"},
+		{"id":"754bb68fc890941d","x":-55,"y":-100,"width":250,"height":60,"type":"text","text":"afectivo"},
+		{"id":"9a884dc592a0dfe9","x":-55,"y":40,"width":250,"height":60,"type":"text","text":"Gramatical"},
+		{"id":"cdb5bafa5b0637c8","x":-460,"y":200,"width":250,"height":60,"type":"text","text":"Somático"},
+		{"id":"fdadcb778e998e7d","x":-55,"y":200,"width":250,"height":60,"type":"text","text":"Metarrepresentacional"},
+		{"id":"9ebcbcdaae52ec27","x":-305,"y":360,"width":250,"height":50,"type":"text","text":"Sintético 12 bits/seg"},
+		{"id":"94c4a88284d639e9","x":-460,"y":40,"width":250,"height":60,"type":"text","text":"semántico"}
+	],
+	"edges":[]
+}
